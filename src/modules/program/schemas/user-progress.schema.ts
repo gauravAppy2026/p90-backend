@@ -5,7 +5,8 @@ export type UserProgressDocument = UserProgress & Document;
 
 @Schema({ timestamps: true })
 export class UserProgress {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  // Uniqueness (and the index) is declared once via schema.index() below.
+  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   userId: Types.ObjectId;
 
   @Prop({ default: 1, min: 1, max: 30 })

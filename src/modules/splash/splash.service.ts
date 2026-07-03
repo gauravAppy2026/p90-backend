@@ -27,7 +27,7 @@ const DEFAULT_MODULES: SplashConfig['modules'] = {
     title: 'NUMA Plus',
     description:
       'Everything in the 30-Day Recharge plus private consultation, herbal protocol, weekly Zoom, and retreat discounts.',
-    badge: 'ALL-IN',
+    badge: 'PLUS',
     moreInfoUrl: 'https://livingfoodmission.org/services',
     isActive: true,
     welcomeText:
@@ -47,6 +47,47 @@ export class SplashService implements OnModuleInit {
     const count = await this.model.countDocuments();
     if (count === 0) {
       await this.model.create({ modules: DEFAULT_MODULES });
+      return;
+    }
+    await this.migrateBranding();
+  }
+
+  // One-time, idempotent rebrand of a live config that was seeded before the
+  // All-In → NUMA Plus rename. Only rewrites values that still contain the old
+  // brand, so admin customizations are preserved. Non-fatal — never blocks boot.
+  private async migrateBranding() {
+    try {
+      const doc = await this.model.findOne();
+      if (!doc) return;
+      let changed = false;
+
+      const allIn: any = doc.modules?.allIn;
+      if (allIn) {
+        for (const field of ['title', 'welcomeText', 'bodyText'] as const) {
+          const v = allIn[field];
+          if (typeof v === 'string' && /All[- ]In/.test(v)) {
+            allIn[field] = v.replace(/All[- ]In/g, 'NUMA Plus');
+            changed = true;
+          }
+        }
+        if (allIn.badge === 'ALL-IN') {
+          allIn.badge = 'PLUS';
+          changed = true;
+        }
+      }
+
+      // Lara asked for a blank tagline; clear the old seeded value only.
+      if (typeof doc.tagline === 'string' && /Hosted by|Living Food Mission/i.test(doc.tagline)) {
+        doc.tagline = '';
+        changed = true;
+      }
+
+      if (changed) {
+        doc.markModified('modules');
+        await doc.save();
+      }
+    } catch {
+      // Migration is best-effort; a failure must not crash startup.
     }
   }
 
