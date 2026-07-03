@@ -118,10 +118,12 @@ export class SaqService implements OnModuleInit {
   // Questions for a given form. 'basic' = the in-app check-in (the original
   // set + anything not tagged clinical); 'clinical' = the full intake.
   async listActive(audience: Audience = 'basic') {
+    // `as const` keeps the literal type ('clinical') instead of widening to
+    // string, which Mongoose's strict filter types reject (see 9.6 build).
     const filter =
       audience === 'clinical'
-        ? { isActive: true, audience: 'clinical' }
-        : { isActive: true, audience: { $ne: 'clinical' } };
+        ? { isActive: true, audience: 'clinical' as const }
+        : { isActive: true, audience: { $ne: 'clinical' as const } };
     return this.questions.find(filter).sort({ order: 1, section: 1 });
   }
 
