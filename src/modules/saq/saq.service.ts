@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
@@ -84,6 +85,8 @@ const DEFAULT_QUESTIONS: Array<Omit<SaqQuestion, 'audience'> & { order: number }
 
 @Injectable()
 export class SaqService implements OnModuleInit {
+  private readonly logger = new Logger(SaqService.name);
+
   constructor(
     @InjectModel(SaqQuestion.name) private readonly questions: Model<SaqQuestionDocument>,
     @InjectModel(SaqResponse.name) private readonly responses: Model<SaqResponseDocument>,
@@ -92,15 +95,21 @@ export class SaqService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    // Seed the basic in-app set if the collection is empty.
-    const count = await this.questions.countDocuments();
-    if (count === 0) {
-      await this.questions.insertMany(DEFAULT_QUESTIONS as any[]);
-    }
-    // Seed the clinical (web / NUMA Plus) set if it isn't present yet.
-    const clinicalCount = await this.questions.countDocuments({ audience: 'clinical' });
-    if (clinicalCount === 0) {
-      await this.questions.insertMany(CLINICAL_SAQ_QUESTIONS as any[]);
+    // Seeding must never crash app boot — a DB hiccup here would otherwise
+    // reject bootstrap() and fail the deploy. Log and continue instead.
+    try {
+      // Seed the basic in-app set if the collection is empty.
+      const count = await this.questions.countDocuments();
+      if (count === 0) {
+        await this.questions.insertMany(DEFAULT_QUESTIONS as any[]);
+      }
+      // Seed the clinical (web / NUMA Plus) set if it isn't present yet.
+      const clinicalCount = await this.questions.countDocuments({ audience: 'clinical' });
+      if (clinicalCount === 0) {
+        await this.questions.insertMany(CLINICAL_SAQ_QUESTIONS as any[]);
+      }
+    } catch (err) {
+      this.logger.error(`SAQ seeding skipped (non-fatal): ${String(err)}`);
     }
   }
 
