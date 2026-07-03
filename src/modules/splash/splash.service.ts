@@ -37,6 +37,28 @@ const DEFAULT_MODULES: SplashConfig['modules'] = {
   },
 };
 
+// Curated, license-clear nature/botanical defaults (Unsplash CDN — stable,
+// hotlinkable). Low-contrast backgrounds behind cards; admin can swap any of
+// these from the Splash Screen page. All URLs verified to resolve (200/jpeg).
+const bg = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=70`;
+
+const DEFAULT_THEME_BG = bg('1486162928267-e6274cb3106f');
+
+const DEFAULT_SCREEN_BACKGROUNDS: Record<string, string> = {
+  dashboard: bg('1553307236-8783cc0a3b9e'),
+  todayLesson: bg('1421790500381-fc9b5996f343'),
+  checklist: bg('1501778134951-6d783388a6d8'),
+  tracker: bg('1544397189-b5a684ee08d9'),
+  summary: bg('1569622296640-38737c1d82de'),
+  resources: bg('1516705248460-57e157b6e703'),
+  rewards: bg('1421790500381-fc9b5996f343'),
+  quickStart: bg('1553307236-8783cc0a3b9e'),
+  allInLanding: bg('1544397189-b5a684ee08d9'),
+  programOverview: bg('1569622296640-38737c1d82de'),
+  nutrition: bg('1607721098274-e54cbfab475d'),
+};
+
 @Injectable()
 export class SplashService implements OnModuleInit {
   constructor(
@@ -46,10 +68,46 @@ export class SplashService implements OnModuleInit {
   async onModuleInit() {
     const count = await this.model.countDocuments();
     if (count === 0) {
-      await this.model.create({ modules: DEFAULT_MODULES });
+      await this.model.create({
+        modules: DEFAULT_MODULES,
+        themeBackgroundUrl: DEFAULT_THEME_BG,
+        screenBackgrounds: DEFAULT_SCREEN_BACKGROUNDS,
+      });
       return;
     }
     await this.migrateBranding();
+    await this.backfillBackgrounds();
+  }
+
+  // Fill in nature-photo backgrounds for any slot the admin hasn't set, so the
+  // app ships art-directed instead of on the sage gradient. Only touches unset
+  // slots — admin/Lara overrides always win. Idempotent + non-fatal.
+  private async backfillBackgrounds() {
+    try {
+      const doc = await this.model.findOne();
+      if (!doc) return;
+      let changed = false;
+
+      if (!doc.themeBackgroundUrl) {
+        doc.themeBackgroundUrl = DEFAULT_THEME_BG;
+        changed = true;
+      }
+
+      const sb: Record<string, string> = { ...(doc.screenBackgrounds || {}) };
+      for (const [key, url] of Object.entries(DEFAULT_SCREEN_BACKGROUNDS)) {
+        if (!sb[key]) {
+          sb[key] = url;
+          changed = true;
+        }
+      }
+      if (changed) {
+        doc.screenBackgrounds = sb as SplashConfig['screenBackgrounds'];
+        doc.markModified('screenBackgrounds');
+        await doc.save();
+      }
+    } catch {
+      // Best-effort; never block startup.
+    }
   }
 
   // One-time, idempotent rebrand of a live config that was seeded before the
