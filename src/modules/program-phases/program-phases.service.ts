@@ -14,11 +14,16 @@ import {
 // Foundation / Activation / Alignment / Integration arc from her
 // May 25 design boards. Admin can edit / rename / re-range freely
 // afterwards.
+// Curated, license-clear Unsplash thumbnails matching each phase's theme
+// (grounding → awakening → balance → flourishing). Verified 200/jpeg.
+const img = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=70`;
+
 const DEFAULT_PHASES = [
-  { name: 'Foundation', subtitle: 'Build the base', dayStart: 1, dayEnd: 10, order: 1 },
-  { name: 'Activation', subtitle: 'Increase your flow', dayStart: 11, dayEnd: 20, order: 2 },
-  { name: 'Alignment', subtitle: 'Refine and stabilize', dayStart: 21, dayEnd: 25, order: 3 },
-  { name: 'Integration', subtitle: 'Live your life in charge', dayStart: 26, dayEnd: 30, order: 4 },
+  { name: 'Foundation', subtitle: 'Build the base', dayStart: 1, dayEnd: 10, order: 1, imageUrl: img('1542601906990-b4d3fb778b09') },
+  { name: 'Activation', subtitle: 'Increase your flow', dayStart: 11, dayEnd: 20, order: 2, imageUrl: img('1563760836797-bf5d5f9d2243') },
+  { name: 'Alignment', subtitle: 'Refine and stabilize', dayStart: 21, dayEnd: 25, order: 3, imageUrl: img('1514107729039-6ceb58b603ac') },
+  { name: 'Integration', subtitle: 'Live your life in charge', dayStart: 26, dayEnd: 30, order: 4, imageUrl: img('1463554050456-f2ed7d3fec09') },
 ];
 
 @Injectable()
@@ -32,6 +37,26 @@ export class ProgramPhasesService implements OnModuleInit {
     const count = await this.model.countDocuments();
     if (count === 0) {
       await this.model.insertMany(DEFAULT_PHASES.map((p) => ({ ...p, isActive: true })));
+      return;
+    }
+    await this.backfillImages();
+  }
+
+  // Backfill phase thumbnails on existing docs, matched by name, only where
+  // unset — so an admin-set image is never overwritten. Idempotent + non-fatal.
+  private async backfillImages() {
+    try {
+      for (const def of DEFAULT_PHASES) {
+        await this.model.updateOne(
+          {
+            name: def.name,
+            $or: [{ imageUrl: { $exists: false } }, { imageUrl: '' }, { imageUrl: null }],
+          },
+          { $set: { imageUrl: def.imageUrl } },
+        );
+      }
+    } catch {
+      // Best-effort; never block startup.
     }
   }
 
