@@ -242,16 +242,16 @@ export class ParticipantsService {
     const html = wrapEmail(`
       <h2 style="color:#292524;margin:0 0 12px;">We're cheering you on, ${esc(firstName)} 🌿</h2>
       <p style="color:#44403c;font-size:15px;line-height:1.6;margin:0 0 16px;">
-        Just a gentle nudge from the NUMA team — your wellness journey is waiting for you whenever you're ready.
+        Just a gentle nudge from the ONE CHAIR team — your wellness journey is waiting for you whenever you're ready.
         Even a few minutes with the device and a quick check-in today keeps your momentum going.
       </p>
       <p style="color:#44403c;font-size:15px;line-height:1.6;margin:0 0 16px;">
         Open the app, log how you're feeling, and pick up right where you left off. Small steps, real change.
       </p>
-      <p style="color:#78716c;font-size:13px;margin:24px 0 0;">With care,<br/>The NUMA Team</p>
+      <p style="color:#78716c;font-size:13px;margin:24px 0 0;">With care,<br/>The ONE CHAIR Team</p>
     `);
 
-    const sent = await this.sendEmail(user.email, user.name, "Your NUMA journey is waiting 🌿", html);
+    const sent = await this.sendEmail(user.email, user.name, "Your ONE CHAIR journey is waiting 🌿", html);
     return { sent };
   }
 
@@ -275,11 +275,11 @@ export class ParticipantsService {
 
     const firstName = (user.name || 'there').split(' ')[0];
     const productLabel =
-      product === 'all-in' ? 'the NUMA Plus experience' : 'the 30-Day Recharge program';
+      product === 'all-in' ? 'the NUMA Plus experience' : 'the ONE CHAIR Program';
     const html = wrapEmail(`
       <h2 style="color:#292524;margin:0 0 12px;">A gift for you, ${esc(firstName)} 🎁</h2>
       <p style="color:#44403c;font-size:15px;line-height:1.6;margin:0 0 16px;">
-        Your dedication to tracking your journey has truly stood out — thank you for being part of the NUMA community.
+        Your dedication to tracking your journey has truly stood out — thank you for being part of the ONE CHAIR community.
         We'd love for you to keep going, on us.
       </p>
       <p style="color:#44403c;font-size:15px;line-height:1.6;margin:0 0 8px;">
@@ -289,15 +289,15 @@ export class ParticipantsService {
         <span style="display:inline-block;background:#f5f5f4;border:1px dashed #a8a29e;border-radius:12px;padding:14px 28px;font-size:24px;letter-spacing:4px;font-weight:700;color:#292524;">${esc(code)}</span>
       </div>
       <p style="color:#44403c;font-size:15px;line-height:1.6;margin:0 0 16px;">
-        Open the NUMA app, go to <strong>Redeem Code</strong>, and enter it to unlock your access.
+        Open the ONE CHAIR app, go to <strong>Redeem Code</strong>, and enter it to unlock your access.
       </p>
-      <p style="color:#78716c;font-size:13px;margin:24px 0 0;">With gratitude,<br/>The NUMA Team</p>
+      <p style="color:#78716c;font-size:13px;margin:24px 0 0;">With gratitude,<br/>The ONE CHAIR Team</p>
     `);
 
     const sent = await this.sendEmail(
       user.email,
       user.name,
-      "You've earned free access to NUMA 🎁",
+      "You've earned free access to ONE CHAIR 🎁",
       html,
     );
     return { sent, code };
@@ -330,7 +330,7 @@ export class ParticipantsService {
           'content-type': 'application/json',
         },
         body: JSON.stringify({
-          sender: { name: 'The NUMA Team', email: senderEmail },
+          sender: { name: 'The ONE CHAIR Team', email: senderEmail },
           to: [{ email: to, name: toName }],
           replyTo: { email: replyTo },
           subject,

@@ -17,7 +17,7 @@ const DEFAULT_MODULES: SplashConfig['modules'] = {
     isActive: true,
   },
   thirtyDay: {
-    title: 'The 30-Day Recharge',
+    title: 'The ONE CHAIR Program',
     description:
       'Unlock this innovative companion program, designed to support you in your health journey. You will learn simple steps to take charge of your physical, mental and emotional well-being with daily actions, food suggestions and easy tracking tools.',
     badge: 'PREMIUM',
@@ -27,7 +27,7 @@ const DEFAULT_MODULES: SplashConfig['modules'] = {
   allIn: {
     title: 'NUMA Plus',
     description:
-      'Everything in the 30-Day Recharge plus private consultation, herbal protocol, weekly Zoom, and retreat discounts.',
+      'Everything in the ONE CHAIR Program plus private consultation, herbal protocol, weekly Zoom, and retreat discounts.',
     badge: 'PLUS',
     moreInfoUrl: 'https://livingfoodmission.org/services',
     isActive: true,
@@ -111,8 +111,9 @@ export class SplashService implements OnModuleInit {
     }
   }
 
-  // One-time, idempotent rebrand of a live config that was seeded before the
-  // All-In → NUMA Plus rename. Only rewrites values that still contain the old
+  // Idempotent rebrand of a live config seeded before the All-In → NUMA Plus
+  // rename and the NUMA → ONE CHAIR rename (30-Day Recharge → ONE CHAIR
+  // Program). Only rewrites values that still contain the old
   // brand, so admin customizations are preserved. Non-fatal — never blocks boot.
   private async migrateBranding() {
     try {
@@ -132,6 +133,24 @@ export class SplashService implements OnModuleInit {
         if (allIn.badge === 'ALL-IN') {
           allIn.badge = 'PLUS';
           changed = true;
+        }
+      }
+
+      // NUMA → ONE CHAIR (Dec 2026). Only values still on the old seeded
+      // brand are rewritten; anything the admin typed is kept.
+      if (doc.appName === 'NUMA') {
+        doc.appName = 'ONE CHAIR';
+        changed = true;
+      }
+      for (const key of ['thirtyDay', 'allIn'] as const) {
+        const mod: any = doc.modules?.[key];
+        if (!mod) continue;
+        for (const field of ['title', 'description', 'welcomeText', 'bodyText'] as const) {
+          const v = mod[field];
+          if (typeof v === 'string' && /30-Day Recharge/.test(v)) {
+            mod[field] = v.replace(/30-Day Recharge/g, 'ONE CHAIR Program');
+            changed = true;
+          }
         }
       }
 
