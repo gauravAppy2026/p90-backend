@@ -176,9 +176,9 @@ export class AuthService {
             'content-type': 'application/json',
           },
           body: JSON.stringify({
-            sender: { name: 'NUMA', email: senderEmail },
+            sender: { name: 'ONE CHAIR', email: senderEmail },
             to: [{ email: normalizedEmail }],
-            subject: 'Your NUMA Password Reset Code',
+            subject: 'Your ONE CHAIR Password Reset Code',
             htmlContent: `
               <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
                 <div style="text-align: center; margin-bottom: 32px;">
@@ -186,7 +186,7 @@ export class AuthService {
                     <span style="font-size: 28px; color: white;">🍃</span>
                   </div>
                   <h2 style="color: #292524; margin: 16px 0 4px;">Password Reset</h2>
-                  <p style="color: #78716c; font-size: 14px;">NUMA</p>
+                  <p style="color: #78716c; font-size: 14px;">ONE CHAIR</p>
                 </div>
                 <p style="color: #44403c; font-size: 15px; line-height: 1.6;">
                   You requested a password reset. Use the code below to reset your password. This code expires in <strong>15 minutes</strong>.

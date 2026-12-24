@@ -8,7 +8,7 @@ export type SplashConfigDocument = SplashConfig & Document;
 // by the service (always upserting / reading the first record).
 @Schema({ timestamps: true })
 export class SplashConfig {
-  @Prop({ default: 'NUMA', maxlength: 120 })
+  @Prop({ default: 'ONE CHAIR', maxlength: 120 })
   appName: string;
 
   @Prop({ default: '', maxlength: 200 })

@@ -15,7 +15,7 @@ export class SupportController {
     @Body() body: ContactSupportDto,
   ) {
     return this.support.sendContactRequest({
-      fromName: user?.name || 'NUMA user',
+      fromName: user?.name || 'ONE CHAIR user',
       fromEmail: user?.email,
       subject: body.subject,
       message: body.message,

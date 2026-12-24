@@ -312,7 +312,7 @@ export class GamificationService implements OnModuleInit {
             <span style="font-size: 28px; color: white;">${isFulfilled ? '🎁' : '↺'}</span>
           </div>
           <h2 style="color: #292524; margin: 16px 0 4px;">${headline}</h2>
-          <p style="color: #78716c; font-size: 14px;">The 30-Day Recharge</p>
+          <p style="color: #78716c; font-size: 14px;">ONE CHAIR</p>
         </div>
         <p style="color: #44403c; font-size: 15px; line-height: 1.6;">Hi ${user.name || 'there'},</p>
         <p style="color: #44403c; font-size: 15px; line-height: 1.6;">${body}</p>

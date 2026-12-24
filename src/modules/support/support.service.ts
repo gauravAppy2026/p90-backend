@@ -37,7 +37,7 @@ export class SupportService {
     const html = `
       <div style="font-family: -apple-system, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 20px;">
         <h2 style="color: #292524; margin: 0 0 4px;">New support request</h2>
-        <p style="color: #78716c; font-size: 13px; margin: 0 0 20px;">via the NUMA app</p>
+        <p style="color: #78716c; font-size: 13px; margin: 0 0 20px;">via the ONE CHAIR app</p>
         <table style="width: 100%; font-size: 14px; color: #44403c; border-collapse: collapse;">
           <tr><td style="padding: 4px 0; width: 90px; color: #78716c;">From</td><td style="padding: 4px 0;">${args.fromName} &lt;${args.fromEmail}&gt;</td></tr>
           <tr><td style="padding: 4px 0; color: #78716c;">Subject</td><td style="padding: 4px 0;">${args.subject}</td></tr>
@@ -54,7 +54,7 @@ export class SupportService {
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: 'NUMA Support', email: senderEmail },
+        sender: { name: 'ONE CHAIR Support', email: senderEmail },
         to: [{ email: supportEmail }],
         replyTo: { email: args.fromEmail, name: args.fromName },
         subject: `[Support] ${args.subject}`,
