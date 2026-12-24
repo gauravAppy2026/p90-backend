@@ -10,6 +10,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 import { Type } from 'class-transformer';
 
 export class ChecklistItemDto {
@@ -31,7 +32,7 @@ export class ChecklistItemDto {
 export class CreateDayContentDto {
   @IsNumber()
   @Min(1)
-  @Max(30)
+  @Max(MAX_PROGRAM_LENGTH)
   dayNumber: number;
 
   @IsString()

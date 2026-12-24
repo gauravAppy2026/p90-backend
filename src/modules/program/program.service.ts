@@ -9,6 +9,8 @@ import { DayContent, DayContentDocument } from './schemas/day-content.schema';
 import { getLocalDate } from '../../common/utils/timezone.util';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 import { GamificationService } from '../gamification/gamification.service';
+import { SplashService } from '../splash/splash.service';
+import { DEFAULT_PROGRAM_LENGTH } from '../../common/utils/program-length';
 
 @Injectable()
 export class ProgramService {
@@ -19,20 +21,27 @@ export class ProgramService {
     private dayContentModel: Model<DayContentDocument>,
     private subscriptions: SubscriptionsService,
     @Optional() private gamification?: GamificationService,
+    @Optional() private splash?: SplashService,
   ) {}
+
+  // Admin-configurable lesson count (splash config `programLength`).
+  async getProgramLength(): Promise<number> {
+    return (await this.splash?.getProgramLength()) ?? DEFAULT_PROGRAM_LENGTH;
+  }
 
   // --- User Progress ---
 
   async getProgress(userId: string, timezone?: string) {
-    const [progress, hasActivePurchase] = await Promise.all([
+    const [progress, hasActivePurchase, programLength] = await Promise.all([
       this.progressModel.findOne({ userId: new Types.ObjectId(userId) }),
       this.subscriptions.hasActiveProgramAccess(userId),
+      this.getProgramLength(),
     ]);
 
     // Even users with no progress doc yet get a `hasActivePurchase` so
     // the mobile dashboard can decide whether to show "Unlock" vs
     // "Start Program" without a second round trip.
-    if (!progress) return { hasActivePurchase };
+    if (!progress) return { hasActivePurchase, programLength };
 
     const today = getLocalDate(timezone);
     const canCompleteLesson = progress.lastLessonCompletedDate !== today;
@@ -41,6 +50,7 @@ export class ProgramService {
       ...progress.toObject(),
       canCompleteLesson,
       hasActivePurchase,
+      programLength,
     };
   }
 
@@ -103,17 +113,19 @@ export class ProgramService {
       );
     }
 
+    const programLength = await this.getProgramLength();
     const currentDay = progress.currentDay;
     if (!progress.completedLessons.includes(currentDay)) {
       progress.completedLessons.push(currentDay);
     }
 
-    if (currentDay < 30) {
+    if (currentDay < programLength) {
       progress.currentDay = currentDay + 1;
     }
 
-    progress.completionPercentage = Math.round(
-      (progress.completedLessons.length / 30) * 100,
+    progress.completionPercentage = Math.min(
+      100,
+      Math.round((progress.completedLessons.length / programLength) * 100),
     );
     progress.lastActiveDate = new Date();
     progress.lastLessonCompletedDate = today;
@@ -163,7 +175,7 @@ export class ProgramService {
           referenceId: `m${cycle}-streak30`, monthCycle: cycle,
         });
       }
-      if (saved.completedLessons.length === 30) {
+      if (saved.completedLessons.length === programLength) {
         await this.gamification.award({
           userId, key: 'program_complete',
           referenceId: `m${cycle}-complete`, monthCycle: cycle,
@@ -181,6 +193,7 @@ export class ProgramService {
     if (!progress) throw new NotFoundException('Progress not found');
 
     return {
+      programLength: await this.getProgramLength(),
       currentDay: progress.currentDay,
       currentMonth: progress.currentMonth ?? 1,
       completedLessons: progress.completedLessons.length,
@@ -192,8 +205,8 @@ export class ProgramService {
     };
   }
 
-  // Restart the 30-day program. Only allowed once the user has completed
-  // all 30 days. Closes the current MonthCycle, opens a new one, and
+  // Restart the program. Only allowed once the user has completed every
+  // lesson (programLength, admin-configurable). Closes the current MonthCycle, opens a new one, and
   // resets day-level state (currentDay, completedLessons, streak,
   // completionPercentage). Demographics, consent, photos, and the
   // tracker history all persist across cycles — those are tied to the
@@ -203,9 +216,10 @@ export class ProgramService {
       userId: new Types.ObjectId(userId),
     });
     if (!progress) throw new NotFoundException('Progress not found');
-    if (progress.completedLessons.length < 30) {
+    const programLength = await this.getProgramLength();
+    if (progress.completedLessons.length < programLength) {
       throw new BadRequestException(
-        'You can only restart after completing all 30 days.',
+        `You can only restart after completing all ${programLength} lessons.`,
       );
     }
 

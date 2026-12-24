@@ -1,4 +1,5 @@
 import { Controller, Post, Get, UseGuards } from '@nestjs/common';
+import { DEFAULT_PROGRAM_LENGTH } from '../common/utils/program-length';
 import { UsersService } from '../modules/users/users.service';
 import { ProgramService } from '../modules/program/program.service';
 import { UserRole } from '../modules/users/schemas/user.schema';
@@ -70,7 +71,7 @@ export class SeedController {
       }
     }
 
-    for (let day = 6; day <= 30; day++) {
+    for (let day = 6; day <= DEFAULT_PROGRAM_LENGTH; day++) {
       try {
         await this.programService.createDayContent({
           dayNumber: day,

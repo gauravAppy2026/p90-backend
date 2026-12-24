@@ -1,5 +1,8 @@
 import {
   IsBoolean,
+  IsInt,
+  Max,
+  Min,
   IsObject,
   IsOptional,
   IsString,
@@ -8,6 +11,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 
 export class ModuleConfigDto {
   @IsString()
@@ -59,6 +63,12 @@ export class UpdateSplashConfigDto {
   @IsString()
   @MaxLength(500)
   missionStatement?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_PROGRAM_LENGTH)
+  programLength?: number;
 
   @IsOptional()
   @IsUrl()

@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { DEFAULT_PROGRAM_LENGTH } from '../common/utils/program-length';
 import { AppModule } from '../app.module';
 import { UsersService } from '../modules/users/users.service';
 import { ProgramService } from '../modules/program/program.service';
@@ -38,9 +39,9 @@ async function seed() {
     console.log('Admin user already exists');
   }
 
-  // 2. Seed 30 days of content
+  // 2. Seed the program's lesson content (DEFAULT_PROGRAM_LENGTH days)
   const sampleLessons = [
-    { day: 1, title: 'Welcome & Foundation', summary: 'Today we begin your wellness journey. This lesson covers the fundamentals of the P90 program and sets your intentions for the next 30 days.', tips: ['Find a quiet, comfortable space', 'Set an intention for your journey', 'Trust the process'] },
+    { day: 1, title: 'Welcome & Foundation', summary: 'Today we begin your wellness journey. This lesson covers the fundamentals of the P90 program and sets your intentions for the program ahead.', tips: ['Find a quiet, comfortable space', 'Set an intention for your journey', 'Trust the process'] },
     { day: 2, title: 'Understanding Your Body', summary: "Learn to listen to your body's signals and understand how the P90 technology interacts with your nervous system.", tips: ['Pay attention to subtle sensations', 'Keep a relaxed posture', 'Breathe naturally'] },
     { day: 3, title: 'Building the Habit', summary: 'Consistency is the foundation of transformation. Today we focus on establishing your daily P90 routine.', tips: ['Choose the same time each day', 'Set a gentle reminder', 'Start with just 10 minutes'] },
     { day: 4, title: 'Nutrition Basics', summary: 'Fuel your body for optimal recovery and energy. Learn the basics of nutrition that complement your P90 program.', tips: ['Hydrate first thing in the morning', 'Eat whole, unprocessed foods', 'Prepare your smoothie ingredients ahead'] },
@@ -66,7 +67,7 @@ async function seed() {
   }
 
   // Create placeholder content for remaining days
-  for (let day = 6; day <= 30; day++) {
+  for (let day = 6; day <= DEFAULT_PROGRAM_LENGTH; day++) {
     try {
       await programService.createDayContent({
         dayNumber: day,

@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 import { Document, Types } from 'mongoose';
 
 export type UserProgressDocument = UserProgress & Document;
@@ -9,7 +10,7 @@ export class UserProgress {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   userId: Types.ObjectId;
 
-  @Prop({ default: 1, min: 1, max: 30 })
+  @Prop({ default: 1, min: 1, max: MAX_PROGRAM_LENGTH })
   currentDay: number;
 
   @Prop({ default: false })

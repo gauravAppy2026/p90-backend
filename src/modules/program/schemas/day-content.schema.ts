@@ -1,11 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 import { Document } from 'mongoose';
 
 export type DayContentDocument = DayContent & Document;
 
 @Schema({ timestamps: true })
 export class DayContent {
-  @Prop({ required: true, unique: true, index: true, min: 1, max: 30 })
+  @Prop({ required: true, unique: true, index: true, min: 1, max: MAX_PROGRAM_LENGTH })
   dayNumber: number;
 
   @Prop({ required: true })

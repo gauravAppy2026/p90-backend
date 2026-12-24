@@ -39,7 +39,7 @@ const DEFAULT_RULES: Array<{ key: RuleKey; tokens: number; description: string }
   { key: 'streak_7_day', tokens: 50, description: '7-day streak bonus' },
   { key: 'streak_14_day', tokens: 100, description: '14-day streak bonus' },
   { key: 'streak_30_day', tokens: 200, description: '30-day streak bonus' },
-  { key: 'program_complete', tokens: 300, description: 'Complete the 30-day program' },
+  { key: 'program_complete', tokens: 300, description: 'Complete the program' },
 ];
 
 const DEFAULT_REDEMPTIONS = [
@@ -60,7 +60,7 @@ const DEFAULT_REDEMPTIONS = [
   },
   {
     title: '10% off retreat booking',
-    description: 'Stacks with your 30-day-completion retreat discount.',
+    description: 'Stacks with your program-completion retreat discount.',
     tokenCost: 1500,
     kind: 'retreat-discount' as const,
     payload: { percent: 10 },

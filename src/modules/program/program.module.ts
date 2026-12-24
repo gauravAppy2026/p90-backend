@@ -6,6 +6,7 @@ import { ProgramService } from './program.service';
 import { ProgramController } from './program.controller';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { GamificationModule } from '../gamification/gamification.module';
+import { SplashModule } from '../splash/splash.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { GamificationModule } from '../gamification/gamification.module';
     ]),
     SubscriptionsModule,
     GamificationModule,
+    SplashModule,
   ],
   controllers: [ProgramController],
   providers: [ProgramService],

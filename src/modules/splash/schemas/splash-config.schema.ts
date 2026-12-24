@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
+import { DEFAULT_PROGRAM_LENGTH, MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 
 export type SplashConfigDocument = SplashConfig & Document;
 
@@ -12,6 +13,11 @@ export class SplashConfig {
 
   @Prop({ default: '', maxlength: 200 })
   tagline: string;
+
+  // Number of lessons in the paid program (was a hard-coded 30). Drives
+  // completion %, the "Day N of X" ring, the lesson grid and restart rules.
+  @Prop({ default: DEFAULT_PROGRAM_LENGTH, min: 1, max: MAX_PROGRAM_LENGTH })
+  programLength: number;
 
   @Prop({ maxlength: 500, default: 'Dedicated to inspiring global change toward understanding our bodies and inspiring those around us.' })
   missionStatement: string;
