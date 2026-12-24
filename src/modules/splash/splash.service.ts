@@ -138,7 +138,9 @@ export class SplashService implements OnModuleInit {
 
       // NUMA → ONE CHAIR (Dec 2026). Only values still on the old seeded
       // brand are rewritten; anything the admin typed is kept.
-      if (doc.appName === 'NUMA') {
+      // Live config had appName "The 30-Day Recharge" (an earlier admin
+      // value), so match the old brand and the old program name.
+      if (doc.appName === 'NUMA' || /30-Day Recharge/.test(doc.appName ?? '')) {
         doc.appName = 'ONE CHAIR';
         changed = true;
       }
