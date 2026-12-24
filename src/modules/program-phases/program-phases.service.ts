@@ -20,11 +20,21 @@ const img = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=70`;
 
 const DEFAULT_PHASES = [
-  { name: 'Foundation', subtitle: 'Build the base', dayStart: 1, dayEnd: 10, order: 1, imageUrl: img('1542601906990-b4d3fb778b09') },
-  { name: 'Activation', subtitle: 'Increase your flow', dayStart: 11, dayEnd: 20, order: 2, imageUrl: img('1563760836797-bf5d5f9d2243') },
-  { name: 'Alignment', subtitle: 'Refine and stabilize', dayStart: 21, dayEnd: 25, order: 3, imageUrl: img('1514107729039-6ceb58b603ac') },
-  { name: 'Integration', subtitle: 'Live your life in charge', dayStart: 26, dayEnd: 30, order: 4, imageUrl: img('1463554050456-f2ed7d3fec09') },
+  { name: 'Foundation', subtitle: 'Build the base', dayStart: 1, dayEnd: 3, order: 1, imageUrl: img('1542601906990-b4d3fb778b09') },
+  { name: 'Activation', subtitle: 'Increase your flow', dayStart: 4, dayEnd: 7, order: 2, imageUrl: img('1563760836797-bf5d5f9d2243') },
+  { name: 'Alignment', subtitle: 'Refine and stabilize', dayStart: 8, dayEnd: 11, order: 3, imageUrl: img('1514107729039-6ceb58b603ac') },
+  { name: 'Integration', subtitle: 'Live your life in charge', dayStart: 12, dayEnd: 14, order: 4, imageUrl: img('1463554050456-f2ed7d3fec09') },
 ];
+
+// The ranges the phases were seeded with for the original 30-day program.
+// A phase still on exactly these ranges was never re-ranged by the admin,
+// so it is safe to move it onto the 14-lesson defaults above.
+const LEGACY_30_DAY_RANGES: Record<string, [number, number]> = {
+  Foundation: [1, 10],
+  Activation: [11, 20],
+  Alignment: [21, 25],
+  Integration: [26, 30],
+};
 
 @Injectable()
 export class ProgramPhasesService implements OnModuleInit {
@@ -39,7 +49,25 @@ export class ProgramPhasesService implements OnModuleInit {
       await this.model.insertMany(DEFAULT_PHASES.map((p) => ({ ...p, isActive: true })));
       return;
     }
+    await this.migrateTo14Lessons();
     await this.backfillImages();
+  }
+
+  // One-time, idempotent: re-range phases still on the old 30-day seed
+  // ranges onto the 14-lesson defaults. Admin-edited ranges are left alone.
+  private async migrateTo14Lessons() {
+    try {
+      for (const def of DEFAULT_PHASES) {
+        const legacy = LEGACY_30_DAY_RANGES[def.name];
+        if (!legacy) continue;
+        await this.model.updateOne(
+          { name: def.name, dayStart: legacy[0], dayEnd: legacy[1] },
+          { $set: { dayStart: def.dayStart, dayEnd: def.dayEnd } },
+        );
+      }
+    } catch {
+      // Best-effort; never block startup.
+    }
   }
 
   // Backfill phase thumbnails on existing docs, matched by name, only where

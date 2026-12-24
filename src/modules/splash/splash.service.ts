@@ -6,6 +6,7 @@ import {
   SplashConfigDocument,
 } from './schemas/splash-config.schema';
 import { UpdateSplashConfigDto } from './dto/splash.dto';
+import { DEFAULT_PROGRAM_LENGTH } from '../../common/utils/program-length';
 
 const DEFAULT_MODULES: SplashConfig['modules'] = {
   quickStart: {
@@ -149,6 +150,11 @@ export class SplashService implements OnModuleInit {
     }
   }
 
+  async getProgramLength(): Promise<number> {
+    const doc = await this.model.findOne().select('programLength').lean();
+    return doc?.programLength || DEFAULT_PROGRAM_LENGTH;
+  }
+
   async getConfig(): Promise<SplashConfigDocument> {
     let doc = await this.model.findOne();
     if (!doc) {
@@ -164,6 +170,7 @@ export class SplashService implements OnModuleInit {
     }
     if (dto.appName !== undefined) existing.appName = dto.appName;
     if (dto.tagline !== undefined) existing.tagline = dto.tagline;
+    if (dto.programLength !== undefined) existing.programLength = dto.programLength;
     if (dto.missionStatement !== undefined) existing.missionStatement = dto.missionStatement;
     if (dto.heroImageUrl !== undefined) existing.heroImageUrl = dto.heroImageUrl;
     if (dto.themeBackgroundUrl !== undefined) existing.themeBackgroundUrl = dto.themeBackgroundUrl;

@@ -8,6 +8,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { MAX_PROGRAM_LENGTH } from '../../../common/utils/program-length';
 
 export class CreateProgramPhaseDto {
   @IsString()
@@ -21,12 +22,12 @@ export class CreateProgramPhaseDto {
 
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(MAX_PROGRAM_LENGTH)
   dayStart: number;
 
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(MAX_PROGRAM_LENGTH)
   dayEnd: number;
 
   @IsOptional()
@@ -56,13 +57,13 @@ export class UpdateProgramPhaseDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(MAX_PROGRAM_LENGTH)
   dayStart?: number;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(MAX_PROGRAM_LENGTH)
   dayEnd?: number;
 
   @IsOptional()

@@ -4,6 +4,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { UserProgress } from './schemas/user-progress.schema';
 import { DayContent } from './schemas/day-content.schema';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
+import { SplashService } from '../splash/splash.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 
@@ -14,6 +15,7 @@ describe('ProgramService', () => {
   let progressModel: any;
   let dayContentModel: any;
   let subscriptions: any;
+  let splash: any;
 
   beforeEach(async () => {
     progressModel = {
@@ -32,12 +34,15 @@ describe('ProgramService', () => {
       startNewCycle: jest.fn().mockResolvedValue({ monthNumber: 2 }),
     };
 
+    splash = { getProgramLength: jest.fn().mockResolvedValue(14) };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ProgramService,
         { provide: getModelToken(UserProgress.name), useValue: progressModel },
         { provide: getModelToken(DayContent.name), useValue: dayContentModel },
         { provide: SubscriptionsService, useValue: subscriptions },
+        { provide: SplashService, useValue: splash },
       ],
     }).compile();
 
@@ -73,15 +78,29 @@ describe('ProgramService', () => {
       expect(progress.currentDay).toBe(6);
     });
 
-    it('should cap at day 30', async () => {
+    it('should cap at the last lesson of the configured program (14)', async () => {
       const progress = {
-        currentDay: 30, completedLessons: Array.from({length: 29}, (_, i) => i + 1),
+        currentDay: 14, completedLessons: Array.from({length: 13}, (_, i) => i + 1),
         completionPercentage: 0, streakCount: 0, lastActiveDate: new Date(),
         save: jest.fn().mockImplementation(function() { return Promise.resolve(this); }),
       };
       progressModel.findOne.mockResolvedValue(progress);
       await service.completeDay(userId);
-      expect(progress.currentDay).toBe(30);
+      expect(progress.currentDay).toBe(14);
+      expect(progress.completionPercentage).toBe(100);
+    });
+
+    it('computes completion against the admin-configured length', async () => {
+      splash.getProgramLength.mockResolvedValue(20);
+      const progress = {
+        currentDay: 14, completedLessons: Array.from({length: 13}, (_, i) => i + 1),
+        completionPercentage: 0, streakCount: 0, lastActiveDate: new Date(),
+        save: jest.fn().mockImplementation(function() { return Promise.resolve(this); }),
+      };
+      progressModel.findOne.mockResolvedValue(progress);
+      await service.completeDay(userId);
+      expect(progress.currentDay).toBe(15);
+      expect(progress.completionPercentage).toBe(70);
     });
 
     it('should throw NotFoundException if progress not found', async () => {
@@ -100,6 +119,7 @@ describe('ProgramService', () => {
       const result = await service.getSummary(userId);
       expect(result.currentDay).toBe(5);
       expect(result.completedLessons).toBe(4);
+      expect(result.programLength).toBe(14);
     });
 
     it('should throw NotFoundException if no progress', async () => {
@@ -124,15 +144,15 @@ describe('ProgramService', () => {
   describe('restartProgram', () => {
     const completedAll = () => ({
       currentMonth: 1,
-      currentDay: 30,
-      completedLessons: Array.from({ length: 30 }, (_, i) => i + 1),
+      currentDay: 14,
+      completedLessons: Array.from({ length: 14 }, (_, i) => i + 1),
       completionPercentage: 100,
-      streakCount: 30,
+      streakCount: 14,
       lastLessonCompletedDate: '2026-04-21',
       save: jest.fn(),
     });
 
-    it('rejects when fewer than 30 days completed', async () => {
+    it('rejects when fewer than all 14 lessons completed', async () => {
       progressModel.findOne.mockResolvedValue({
         completedLessons: [1, 2, 3],
       });
